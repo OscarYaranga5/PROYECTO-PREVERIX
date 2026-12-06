@@ -194,3 +194,7 @@ La pertinencia es juicio comercial y la confianza describe respaldo. Una fuente 
 | Extractor | Cargar texto y revisar propuestas | R-12, R-13 |
 | Auditor de matriz | Mostrar vacíos y causas de parcialidad | R-03, R-14 |
 | Plan y reporte | Revisar acciones y exportar PDF | R-08, R-15, R-18 |
+
+## Enmienda del día 3 — implementación de la aplicación núcleo
+
+El sujeto de afirmación pasa de `sujeto_tipo` y `sujeto_id` a las claves foráneas `organizacion_id`, `cargo_id` y `persona_id`, con exactamente una no nula. `cargo`, `persona` y `fuente` añaden identificador y marca de simulación; `expediente` añade `pais`. `afirmacion.actual_id` es una columna generada con índice único para impedir dos versiones actuales, y un trigger impide sobrescribir el valor. El esquema efectivo de la etapa se encuentra en `database/schema.sql`. Estos cambios y sus motivos se describen en `docs/bitacora-dia3.md`.
