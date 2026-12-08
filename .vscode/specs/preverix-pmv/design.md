@@ -198,3 +198,11 @@ La pertinencia es juicio comercial y la confianza describe respaldo. Una fuente 
 ## Enmienda del día 3 — implementación de la aplicación núcleo
 
 El sujeto de afirmación pasa de `sujeto_tipo` y `sujeto_id` a las claves foráneas `organizacion_id`, `cargo_id` y `persona_id`, con exactamente una no nula. `cargo`, `persona` y `fuente` añaden identificador y marca de simulación; `expediente` añade `pais`. `afirmacion.actual_id` es una columna generada con índice único para impedir dos versiones actuales, y un trigger impide sobrescribir el valor. El esquema efectivo de la etapa se encuentra en `database/schema.sql`. Estos cambios y sus motivos se describen en `docs/bitacora-dia3.md`.
+
+## Enmienda del día 4
+
+`FUENTE` incorpora `tipo` y `texto_fuente`. `descarte_extraccion` registra fuente, regla, motivo y JSON de la propuesta. `extraccion_huella` conserva la clave única del sujeto, atributo, valor y fuente. `extraccion_cache` conserva una respuesta por fuente y hash del texto, prompt y modelo, evitando variaciones de la IA en una repetición. Las afirmaciones simuladas llevan `DEMO-` en `cadena_id`. Estas adiciones se aplican mediante `database/migracion_dia4.sql` sin borrar los datos existentes. El servidor MCP usa un usuario MySQL de solo lectura.
+
+La afirmación agrega `sujeto_fuente` para conservar el nombre literal de una unidad o área mencionada en la fuente sin convertirla en nombre de la organización. El expediente sigue asociado a la organización del caso.
+
+La clasificación de sede/función de una vacante puede corregirse de organización a cargo solo si el título sigue literalmente a «Vacante:» en la fuente. Una relación explícita duplicada puede reconciliar su vínculo sin insertar otra afirmación. En el caso B se revisó el texto y se corrigió la clasificación de una afirmación mediante una nueva versión, conservando su historial.

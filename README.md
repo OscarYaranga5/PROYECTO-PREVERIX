@@ -23,3 +23,11 @@ El entorno de trabajo elegido es Visual Studio Code con GPT, por comodidad del e
 5. Revisar [bitácora del día 3](docs/bitacora-dia3.md).
 
 Los registros `DEMO-` son ficticios. No se ha integrado IA en la aplicación.
+
+## Día 4 · Motor de IA
+
+1. Con MySQL iniciado, importar una sola vez `database/migracion_dia4.sql` sobre la base del día 3; conserva los datos existentes. No reimportar `schema.sql` sobre una base que quieras conservar, pues elimina tablas.
+2. Copiar `.env.example` a `.env` únicamente si `.env` no existe. Configurar `GEMINI_API_KEY` solo en `.env`; no subir claves.
+3. Preparar el usuario de solo lectura y las dependencias según [mcp/README.md](mcp/README.md).
+4. Iniciar la aplicación y abrir `extraer.php`; la migración registra las fuentes DEMO A, B y C.
+5. Revisar [pruebas](docs/pruebas-dia4.md) y [bitácora](docs/bitacora-dia4.md); existen pruebas parciales pendientes.
