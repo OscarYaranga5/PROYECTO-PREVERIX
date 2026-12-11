@@ -1,0 +1,5 @@
+<?php
+require __DIR__.'/../app/estrategia.php';
+$db=db_lectura();$step=['paso'=>1,'accion'=>'Verificar registro categoría interlocutor presentación evaluación solicitud de cotización','cargo_o_canal'=>'ORG-02','pertinencia'=>'alta','confianza'=>'confirmado_por_cliente','afirmaciones_citadas'=>['ORG-02'],'es_verificacion'=>true,'simulado'=>false];$steps=[];for($i=1;$i<=6;$i++){$p=$step;$p['paso']=$i;$steps[]=$p;}$plan=['plan_r01'=>$steps,'vacios_que_limitan_el_plan'=>[],'advertencia'=>'El plan no garantiza una solicitud de cotización.'];
+function checkp($value,$name){if(!$value)throw new RuntimeException('FALLÓ: '.$name);echo 'OK: '.$name."\n";}
+checkp(validar_plan($db,$plan)===[],'plan con referencia real válida');$bad=$plan;$bad['plan_r01'][0]['afirmaciones_citadas']=['INEXISTENTE'];checkp(count(validar_plan($db,$bad))>0,'rechaza una cita inexistente');$bad=$plan;$bad['plan_r01'][0]['confianza']='sugerido_por_preverix';checkp(count(validar_plan($db,$bad))>0,'rechaza una confianza distinta a la fuente');$bad=$plan;$bad['plan_r01'][0]['es_verificacion']=false;checkp(count(validar_plan($db,$bad))>0,'exige verificar la fuente sin fecha del dato');

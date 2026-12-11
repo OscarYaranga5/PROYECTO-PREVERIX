@@ -206,3 +206,7 @@ El sujeto de afirmación pasa de `sujeto_tipo` y `sujeto_id` a las claves forán
 La afirmación agrega `sujeto_fuente` para conservar el nombre literal de una unidad o área mencionada en la fuente sin convertirla en nombre de la organización. El expediente sigue asociado a la organización del caso.
 
 La clasificación de sede/función de una vacante puede corregirse de organización a cargo solo si el título sigue literalmente a «Vacante:» en la fuente. Una relación explícita duplicada puede reconciliar su vínculo sin insertar otra afirmación. En el caso B se revisó el texto y se corrigió la clasificación de una afirmación mediante una nueva versión, conservando su historial.
+
+## Enmienda del día 5
+
+`plan_r01` conserva el plan aceptado, `accion.plan_id` y `accion.paso` relacionan acciones con plan, e `informe_auditoria` almacena resúmenes de hasta 1000 caracteres. El auditor compara nueve celdas con afirmaciones no históricas de cargos o titulares y no utiliza IA. El servidor MCP conserva acceso SELECT; el agente de la ruta A consulta por funciones PHP con la misma cuenta. La aplicación valida citas y estados y solo registra acciones después de la aceptación de la persona. Los endpoints de n8n requieren token y aceptan solo conexiones locales.

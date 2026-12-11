@@ -1,0 +1,18 @@
+<?php
+declare(strict_types=1);
+function db_preverix(): PDO { $c=require dirname(__DIR__).'/app/config.php';return new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4",$c['user'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]); }
+function consulta(PDO $db,string $sql,array $params=[]): array {$q=$db->prepare($sql);$q->execute($params);return $q->fetchAll();}
+function auditoria(PDO $db): array {
+ $cells=consulta($db,'SELECT * FROM celda_matriz WHERE expediente_id=1 ORDER BY id');$out=[];$gaps=[];
+ foreach($cells as $c){
+  $rows=consulta($db,"SELECT DISTINCT c.id,c.codigo,c.titulo_original,c.traduccion,c.simulada,a.id afirmacion_id,a.cadena_id,a.estado_evidencia,a.vigencia,f.codigo fuente_codigo FROM cargo c LEFT JOIN afirmacion a ON (a.cargo_id=c.id OR a.persona_id IN (SELECT v.persona_id FROM vinculo v WHERE v.cargo_id=c.id)) AND a.historico=0 AND a.vigencia<>'historico' LEFT JOIN fuente f ON f.id=a.fuente_id WHERE c.familia=? AND c.nivel=? ORDER BY c.id,a.id",[$c['familia'],$c['nivel']]);
+  $cargo=[];$claims=[];foreach($rows as $r){$cargo[$r['id']]=['id'=>$r['id'],'codigo'=>$r['codigo'],'titulo'=>$r['titulo_original'],'traduccion'=>$r['traduccion'],'simulada'=>(bool)$r['simulada']];if($r['afirmacion_id'])$claims[$r['afirmacion_id']]=$r;}
+  $states=array_column($claims,'estado_evidencia');$confirmed=false;foreach($claims as $a)if(in_array($a['estado_evidencia'],['confirmado_por_cliente','corroborado_fuentes_independientes'],true)&&$a['vigencia']==='vigente_con_evidencia')$confirmed=true;
+  if(!$c['aplica'])$status='no_aplica';elseif(!$claims)$status='sin_evidencia';elseif($confirmed)$status='evidencia_cliente';elseif(count(array_diff($states,['sugerido_por_preverix','pendiente_o_conflicto']))===0)$status='solo_sugerida';else $status='evidencia_parcial';
+  $search='"Las Bambas" '.$c['familia'].' '.$c['nivel'];$eng=['Compras de bienes'=>'goods procurement','Materiales y almacenes'=>'materials warehouse','Cadena de suministro'=>'supply chain'][$c['familia']]??$c['familia'];$levels=['Gerencia'=>'manager','Jefatura'=>'head superintendent','Profesional'=>'specialist analyst'];$queryEn='"Las Bambas" '.$eng.' '.($levels[$c['nivel']]??$c['nivel']);
+  $fixed=['Compras de bienes|Jefatura'=>['"Las Bambas" jefe compras bienes','"Las Bambas" head procurement goods'],'Compras de bienes|Profesional'=>['"Las Bambas" comprador bienes','"Las Bambas" goods buyer'],'Materiales y almacenes|Jefatura'=>['"Las Bambas" jefe materiales almacenes','"Las Bambas" materials warehouse manager']];$pair=$fixed[$c['familia'].'|'.$c['nivel']]??null;if($pair){[$search,$queryEn]=$pair;}
+  $motivo=['sin_evidencia'=>'No hay afirmaciones vigentes para esta celda.','solo_sugerida'=>'Solo hay información sugerida o pendiente.','evidencia_parcial'=>'Existe evidencia parcial, sin confirmación vigente del cliente.'][$status]??null;
+  $cell=['id'=>(int)$c['id'],'familia'=>$c['familia'],'nivel'=>$c['nivel'],'prioridad'=>$c['prioridad'],'estado'=>$status,'numero_cargos'=>count($cargo),'numero_afirmaciones'=>count($claims),'cargos'=>array_values($cargo),'motivo'=>$motivo,'tarea'=>$motivo?'Revisar fuentes oficiales para '.$c['familia'].' / '.$c['nivel'].'. Consultas previstas: '.$search.'; '.$queryEn:null];$out[]=$cell;if($motivo)$gaps[]=$cell;
+ }
+ return ['celdas'=>$out,'vacios'=>$gaps,'mensaje'=>count($gaps)?'Se identificaron vacíos en las fuentes registradas.':'Sin vacíos detectados en las fuentes registradas; esto no prueba que no existan otros cargos.'];
+}

@@ -1,6 +1,6 @@
 # Servidor MCP de PREVERIX
 
-El servidor expone `buscar_cargos` y `ver_afirmaciones` por stdio con una cuenta MySQL que solo tiene SELECT. No usar root. Desde la carpeta raíz:
+El servidor expone `buscar_cargos`, `ver_afirmaciones`, `ver_vacios` y `ver_expediente` por stdio con una cuenta MySQL que solo tiene SELECT. No usar root. Desde la carpeta raíz:
 
 ```powershell
 python -m venv .venv

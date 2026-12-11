@@ -31,3 +31,20 @@ Los registros `DEMO-` son ficticios. No se ha integrado IA en la aplicación.
 3. Preparar el usuario de solo lectura y las dependencias según [mcp/README.md](mcp/README.md).
 4. Iniciar la aplicación y abrir `extraer.php`; la migración registra las fuentes DEMO A, B y C.
 5. Revisar [pruebas](docs/pruebas-dia4.md) y [bitácora](docs/bitacora-dia4.md); existen pruebas parciales pendientes.
+
+## Día 5 · Auditor, estratega y flujo
+
+1. Con MySQL iniciado y las migraciones anteriores aplicadas, importar una sola vez `database/migracion_dia5.sql` sobre la base existente.
+2. Abrir `mapa.php`, `estratega.php` y `reporte.php` desde la aplicación local. El agente solo consulta; **Aceptar plan** guarda las acciones después de la confirmación de la persona.
+3. El reporte se imprime desde el navegador como PDF. El ejemplo `docs/reporte-r01.pdf` corresponde a un plan aceptado, con fuentes y cargos de demostración.
+4. Configurar un token aleatorio `PREVERIX_N8N_TOKEN` en `.env`; usar el mismo en el entorno local de n8n. El flujo `n8n/flujo_auditoria.json` usa variables de entorno para el token y Gemini y no contiene credenciales. Los endpoints solo aceptan conexiones locales.
+5. n8n necesita las variables `PREVERIX_N8N_TOKEN`, `GEMINI_API_KEY` y `GEMINI_MODEL` en su proceso. El flujo se probó localmente y guardó un informe; para repetirlo, importar el JSON en n8n local.
+6. Consultar `docs/pruebas-dia5.md` y `docs/bitacora-dia5.md` para el estado de las pruebas.
+
+Para iniciar n8n en este equipo desde PowerShell, con MySQL y la aplicación PHP en ejecución:
+
+```powershell
+.\n8n\iniciar.ps1
+```
+
+Abrir `http://127.0.0.1:5678`. En el primer acceso hay que crear la cuenta local de propietario en n8n; el usuario elige sus credenciales. El proceso de n8n se limita a localhost. La variable `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` permite que los nodos lean las variables necesarias: utiliza únicamente flujos de confianza en esta instalación local, ya que otros flujos podrían acceder a esos valores. No publiques la carpeta de datos local ni `.env`.
